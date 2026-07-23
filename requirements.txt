@@ -1,0 +1,9 @@
+ctgan
+networkx
+flask
+pandas
+numpy
+matplotlib
+anthropic
+python-dotenv
+pytest

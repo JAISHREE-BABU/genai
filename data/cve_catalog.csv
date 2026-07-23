@@ -1,0 +1,42 @@
+cve_id,cwe_id,description,severity,affected_service,affected_os_family,affected_os_versions,min_patch_age_days
+CVE-2017-0144,CWE-119,SMBv1 remote code execution via crafted packets (EternalBlue),critical,smb,windows,Windows 10|Windows Server 2016,30
+CVE-2020-0796,CWE-787,SMBv3.1.1 compression buffer overflow enabling remote code execution (SMBGhost),critical,smb,windows,Windows 10|Windows Server 2019,30
+CVE-2017-0143,CWE-20,SMBv1 remote code execution via crafted transaction request,critical,smb,windows,Windows 10|Windows Server 2016,45
+CVE-2009-3103,CWE-119,SMBv2 negotiate request handling remote code execution,high,smb,windows,Windows Server 2016|Windows 10,60
+CVE-2017-7494,CWE-668,Samba remote code execution via writable share (SambaCry),critical,smb,linux,Ubuntu 18.04|Debian 11,30
+CVE-2003-0201,CWE-119,Samba call_trans2open buffer overflow,high,smb,linux,Ubuntu 18.04|CentOS 7,90
+CVE-2006-2370,CWE-119,Samba nmbd buffer overflow via crafted logon request,high,smb,linux,CentOS 7|Debian 11,90
+CVE-2021-44142,CWE-787,Samba VFS module out-of-bounds heap read/write via vfs_fruit,high,smb,linux,Ubuntu 20.04|Ubuntu 22.04,60
+CVE-2016-2118,CWE-300,Badlock: man-in-the-middle against SMB/Samba authentication negotiation,medium,smb,linux,CentOS 7|Ubuntu 18.04,90
+CVE-2019-0708,CWE-416,RDP use-after-free enabling pre-auth remote code execution (BlueKeep),critical,rdp,windows,Windows Server 2016|Windows 10,21
+CVE-2020-0609,CWE-20,Windows RD Gateway remote code execution via crafted requests,high,rdp,windows,Windows Server 2016|Windows Server 2019,30
+CVE-2020-0610,CWE-20,Windows RD Gateway remote code execution via crafted requests (variant),high,rdp,windows,Windows Server 2019|Windows Server 2022,30
+CVE-2018-0886,CWE-295,CredSSP improper certificate validation enabling RDP relay attack,high,rdp,windows,Windows 10|Windows Server 2016,60
+CVE-2015-2373,CWE-399,Windows RDP denial of service via crafted packets,medium,rdp,windows,Windows Server 2016|Windows 10,120
+CVE-2021-34535,CWE-787,Remote Desktop Client remote code execution via malicious RDP server,high,rdp,windows,Windows 10|Windows 11,45
+CVE-2021-44228,CWE-502,Log4j JNDI lookup remote code execution (Log4Shell) in Java web applications,critical,http,linux,Ubuntu 20.04|Ubuntu 22.04|Debian 11,14
+CVE-2021-41773,CWE-22,Apache HTTP Server path traversal enabling remote code execution,critical,http,linux,Ubuntu 20.04|Debian 11,14
+CVE-2021-42013,CWE-22,Apache HTTP Server path traversal via incomplete fix for CVE-2021-41773,critical,http,linux,Ubuntu 20.04|Debian 11,21
+CVE-2017-5638,CWE-20,Apache Struts Jakarta Multipart parser remote code execution,critical,http,linux,Ubuntu 18.04|CentOS 7,30
+CVE-2014-0160,CWE-125,OpenSSL heartbeat out-of-bounds read exposing process memory (Heartbleed),critical,http,linux,Ubuntu 18.04|CentOS 7|Debian 11,30
+CVE-2017-7269,CWE-119,IIS 6.0 WebDAV ScStoragePathFromUrl buffer overflow remote code execution,critical,http,windows,Windows Server 2016,60
+CVE-2015-1635,CWE-119,HTTP.sys remote code execution via crafted range request (MS15-034),critical,http,windows,Windows Server 2016|Windows Server 2019,30
+CVE-2010-2730,CWE-119,IIS FastCGI buffer overflow remote code execution,high,http,windows,Windows Server 2016,90
+CVE-2019-11043,CWE-787,PHP-FPM env_path_info underflow remote code execution behind Nginx,critical,http,linux,Ubuntu 18.04|Ubuntu 20.04,21
+CVE-2022-22965,CWE-94,Spring Framework class loader manipulation remote code execution (Spring4Shell),critical,http,linux,Ubuntu 20.04|Ubuntu 22.04,14
+CVE-2018-15473,CWE-203,OpenSSH user enumeration via authentication timing,medium,ssh,linux,Ubuntu 18.04|CentOS 7,90
+CVE-2016-6210,CWE-208,OpenSSH user enumeration via password authentication timing,medium,ssh,linux,CentOS 7|Debian 11,90
+CVE-2020-15778,CWE-78,OpenSSH scp command injection via crafted filenames,high,ssh,linux,Ubuntu 18.04|Ubuntu 20.04,60
+CVE-2019-6111,CWE-22,OpenSSH scp client path traversal allowing file overwrite,medium,ssh,linux,Ubuntu 18.04|Debian 11,90
+CVE-2021-41617,CWE-269,OpenSSH sshd privilege escalation via supplemental group mishandling,medium,ssh,linux,Ubuntu 20.04|Debian 11,90
+CVE-2023-38408,CWE-427,OpenSSH ssh-agent PKCS#11 remote code execution via forwarded agent,critical,ssh,linux,Ubuntu 20.04|Ubuntu 22.04,21
+CVE-2012-2122,CWE-287,MySQL authentication bypass via repeated password comparison timing,critical,mysql,linux,CentOS 7|Ubuntu 18.04,30
+CVE-2016-6662,CWE-668,MySQL remote code execution via malicious configuration file injection,high,mysql,linux,Ubuntu 18.04|Debian 11,45
+CVE-2012-5611,CWE-787,MySQL stack-based buffer overflow via crafted replication event,high,mysql,linux,CentOS 7|Debian 11,90
+CVE-2021-2144,CWE-200,MySQL Server Optimizer component unauthorized data access,medium,mysql,linux,Ubuntu 20.04|Ubuntu 22.04,90
+CVE-2022-21245,CWE-400,MySQL Server Federated component denial of service,medium,mysql,linux,Ubuntu 20.04|Debian 11,120
+CVE-2020-1472,CWE-330,Netlogon insecure cryptography allowing domain controller impersonation (Zerologon),critical,ldap,windows,Windows Server 2016|Windows Server 2019,21
+CVE-2021-42278,CWE-287,Active Directory sAMAccountName spoofing enabling domain privilege escalation (noPac),critical,ldap,windows,Windows Server 2019|Windows Server 2022,30
+CVE-2019-1040,CWE-290,NTLM MIC bypass enabling relay attacks against LDAP/AD authentication,high,ldap,windows,Windows Server 2016|Windows Server 2019,45
+CVE-2017-8563,CWE-287,Active Directory Kerberos elevation of privilege via LDAP simple bind,high,ldap,windows,Windows Server 2016,60
+CVE-2021-42287,CWE-290,Active Directory KDC PAC validation bypass enabling privilege escalation (noPac companion),critical,ldap,windows,Windows Server 2019|Windows Server 2022,30
