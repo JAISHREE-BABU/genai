@@ -132,6 +132,18 @@ def test_rule_service_os_coherence_strips_rdp_from_linux_host():
     assert scenario.hosts[0].services  # didn't strip it down to nothing
 
 
+def test_rule_service_os_coherence_fixes_cross_family_os_version():
+    scenario = clone(make_baseline_scenario())
+    scenario.hosts[0].os_version = "Windows Server 2019"  # h-web is os_family='linux'
+    scenario.hosts[1].os_family = "windows"
+    scenario.hosts[1].role = "workstation"
+    scenario.hosts[1].os_version = "Windows Server 2022"  # server build on a client role
+    result = rule_service_os_coherence(scenario)
+    assert result.passed is False
+    assert scenario.hosts[0].os_version == "Ubuntu 22.04"
+    assert scenario.hosts[1].os_version in {"Windows 10", "Windows 11"}
+
+
 def test_rule_criticality_matches_role_bumps_low_criticality_dc():
     scenario = clone(make_baseline_scenario())
     scenario.hosts[2].criticality = "low"  # h-dc, a domain_controller
@@ -162,6 +174,22 @@ def test_rule_non_trivial_path_reroutes_direct_edge_through_pivot():
     assert not graph.has_edge("h-web", "h-db")
     import networkx as nx
     assert nx.shortest_path_length(graph, "h-web", "h-db") >= 2
+
+
+def test_rule_non_trivial_path_ignores_a_high_criticality_dmz_host_as_the_target():
+    # h-web is dmz/criticality='high'. Adding a second dmz host that's also
+    # 'high' criticality must not count as a valid target 1 hop away inside
+    # the dmz segment - the target should still resolve to a real backend
+    # asset (h-dc/h-db), which are already >=2 hops out in the baseline.
+    scenario = clone(make_baseline_scenario())
+    other_dmz = clone(scenario.hosts[0])
+    other_dmz.id = "h-web-2"
+    other_dmz.criticality = "high"
+    scenario.hosts.append(other_dmz)
+    scenario.edges.append(("h-web", "h-web-2"))
+
+    result = rule_non_trivial_path_to_high_value_asset(scenario)
+    assert result.passed is True  # h-dc/h-db are still the target, already >=2 hops away
 
 
 def test_rule_non_trivial_path_is_fatal_with_no_internet_facing_host():

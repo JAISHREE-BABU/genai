@@ -77,6 +77,27 @@ def test_security_maturity_correlates_with_patch_age():
     assert statistics.mean(low_ages) > statistics.mean(high_ages)
 
 
+def test_os_combo_column_matches_os_family_and_os_version(tmp_path):
+    corpus = generate_corpus(n_orgs=10, seed=12)
+    out_path = tmp_path / "hosts.csv"
+    write_hosts_csv(corpus, out_path)
+    with out_path.open(newline="", encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+    for row in rows:
+        assert row["os_combo"] == f"{row['os_family']}|{row['os_version']}"
+
+
+def test_no_host_ever_pairs_svc_rdp_with_linux():
+    # Regression: _pick_os can land a role on its non-dominant os_family
+    # (e.g. a workstation drawing linux); default_services must be filtered
+    # for whatever os_family was actually realized, not the role's typical one.
+    corpus = generate_corpus(n_orgs=200, seed=11)
+    for _, hosts in corpus:
+        for host in hosts:
+            if host.os_family == "linux":
+                assert "svc_rdp" not in host.services
+
+
 def test_write_hosts_csv_row_count_and_fields(tmp_path):
     corpus = generate_corpus(n_orgs=10, seed=9)
     total_hosts = sum(len(hosts) for _, hosts in corpus)

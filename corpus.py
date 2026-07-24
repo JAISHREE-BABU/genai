@@ -86,15 +86,27 @@ def _weighted_choice(rng: random.Random, weighted: dict[str, tuple[float, tuple[
 
 
 def _pick_os(rng: random.Random, family_bias: tuple[str, float], role: str) -> tuple[str, str]:
-    family, prob_windows_like = family_bias
+    dominant_family, dominant_probability = family_bias
+    use_dominant = rng.random() < dominant_probability
+    family = dominant_family if use_dominant else ("linux" if dominant_family == "windows" else "windows")
     if family == "windows":
-        use_windows = rng.random() < 0.85
-    else:
-        use_windows = rng.random() < 0.15
-    if use_windows:
         pool = WINDOWS_CLIENT_VERSIONS if role in CLIENT_ROLES else WINDOWS_SERVER_VERSIONS
         return "windows", rng.choice(pool)
     return "linux", rng.choice(LINUX_VERSIONS)
+
+
+# svc_rdp is a Windows-only precondition in this dataset (see
+# validator.LINUX_INCOMPATIBLE_SERVICES). A role's default_services list is
+# written for its *dominant* os_family, so on the minority draw where a host
+# lands on the other family, offering it unfiltered would put RDP on a Linux
+# host - exactly the incoherence the validator would otherwise have to
+# repair on every single generated network, rather than seed data that was
+# coherent from the start.
+def _services_for_os_family(default_services: list[str], os_family: str) -> list[str]:
+    if os_family != "linux":
+        return default_services
+    filtered = [s for s in default_services if s != "svc_rdp"]
+    return filtered or ["svc_ssh"]
 
 
 def _patch_age(rng: random.Random, maturity: str) -> int:
@@ -166,9 +178,11 @@ def generate_hosts_for_org(rng: random.Random, org: Organisation, org_seq: int) 
         if org.security_maturity == "low" and rng.random() < 0.5 and segment != "data":
             segment = "internal"
 
-        services = [s for s in default_services if rng.random() < 0.9]
+        eligible_services = _services_for_os_family(default_services, os_family)
+        services = [s for s in eligible_services if rng.random() < 0.9]
         if not services:
-            services = [rng.choice(SERVICE_FLAGS)]
+            fallback_pool = _services_for_os_family(SERVICE_FLAGS, os_family)
+            services = [rng.choice(fallback_pool)]
 
         criticality = _criticality(rng, base_crit)
         patch_age_days = _patch_age(rng, org.security_maturity)
@@ -192,6 +206,10 @@ def generate_hosts_for_org(rng: random.Random, org: Organisation, org_seq: int) 
     return hosts
 
 
+def os_combo(os_family: str, os_version: str) -> str:
+    return f"{os_family}|{os_version}"
+
+
 def host_to_row(org: Organisation, host: Host) -> dict:
     row = {
         "org_name": org.name,
@@ -204,6 +222,14 @@ def host_to_row(org: Organisation, host: Host) -> dict:
         "segment": host.segment,
         "os_family": host.os_family,
         "os_version": host.os_version,
+        # os_family and os_version are near-deterministically paired (a
+        # Windows Server build never appears with os_family='linux'). CTGAN
+        # samples columns semi-independently, so training on them separately
+        # lets it recombine them incoherently - see generator.py's docstring.
+        # Combining them into one atomic categorical column for training
+        # keeps hosts.csv itself readable while giving the GAN a single
+        # value to sample instead of two that can drift apart.
+        "os_combo": os_combo(host.os_family, host.os_version),
         "patch_age_days": host.patch_age_days,
         "criticality": host.criticality,
         "is_domain_joined": int(host.is_domain_joined),
@@ -216,7 +242,7 @@ def host_to_row(org: Organisation, host: Host) -> dict:
 
 HOSTS_CSV_FIELDS = [
     "org_name", "sector", "size_profile", "security_maturity",
-    "host_id", "hostname", "role", "segment", "os_family", "os_version",
+    "host_id", "hostname", "role", "segment", "os_family", "os_version", "os_combo",
     "patch_age_days", "criticality", "is_domain_joined", "has_edr",
     *SERVICE_FLAGS,
 ]
@@ -224,7 +250,7 @@ HOSTS_CSV_FIELDS = [
 # Columns CTGAN should treat as discrete/categorical rather than continuous.
 DISCRETE_COLUMNS = [
     "sector", "size_profile", "security_maturity", "role", "segment",
-    "os_family", "os_version", "criticality", "is_domain_joined", "has_edr",
+    "os_combo", "criticality", "is_domain_joined", "has_edr",
     *SERVICE_FLAGS,
 ]
 

@@ -228,10 +228,32 @@ def rule_domain_joined_reach_dc(scenario: Scenario) -> RuleResult:
 
 LINUX_INCOMPATIBLE_SERVICES = {"svc_rdp"}
 
+# Independently-sampled columns (a GAN risk corpus.py's forced pairing never
+# has to face) can produce os_family='windows' with os_version='Ubuntu 20.04'.
+# Kept here as CLIENT_ROLES/WINDOWS_*/LINUX_VERSIONS constants would create a
+# circular import from corpus, so the vocab is restated - it's small and
+# stable enough that duplicating it is cheaper than restructuring imports.
+WINDOWS_CLIENT_VERSIONS = {"Windows 10", "Windows 11"}
+WINDOWS_SERVER_VERSIONS = {"Windows Server 2016", "Windows Server 2019", "Windows Server 2022"}
+LINUX_VERSION_FALLBACK = "Ubuntu 22.04"
+WINDOWS_CLIENT_FALLBACK = "Windows 10"
+WINDOWS_SERVER_FALLBACK = "Windows Server 2019"
+CLIENT_ROLES = {"workstation"}
+
 
 def rule_service_os_coherence(scenario: Scenario) -> RuleResult:
     repairs = []
     for host in scenario.hosts:
+        if host.os_family == "windows":
+            valid_versions = WINDOWS_CLIENT_VERSIONS if host.role in CLIENT_ROLES else WINDOWS_SERVER_VERSIONS
+            if host.os_version not in valid_versions:
+                fallback = WINDOWS_CLIENT_FALLBACK if host.role in CLIENT_ROLES else WINDOWS_SERVER_FALLBACK
+                repairs.append(f"host {host.id}: os_version {host.os_version!r} incoherent with windows/{host.role} -> {fallback!r}")
+                host.os_version = fallback
+        elif host.os_family == "linux" and host.os_version in (WINDOWS_CLIENT_VERSIONS | WINDOWS_SERVER_VERSIONS):
+            repairs.append(f"host {host.id}: os_version {host.os_version!r} incoherent with linux -> {LINUX_VERSION_FALLBACK!r}")
+            host.os_version = LINUX_VERSION_FALLBACK
+
         if host.os_family != "linux":
             continue
         bad = [s for s in host.services if s in LINUX_INCOMPATIBLE_SERVICES]
@@ -290,7 +312,20 @@ def rule_cve_matches_host_version(
 def rule_non_trivial_path_to_high_value_asset(scenario: Scenario) -> RuleResult:
     graph = build_graph(scenario)
     internet_facing = [h.id for h in scenario.hosts if h.segment == "dmz"]
-    high_value = [
+
+    # A "high-value asset" must be a genuine crown-jewel target, not just
+    # any host tagged criticality='high' - dmz-tier roles (web_server,
+    # mail_server) default to 'high' criticality in corpus.py, so using the
+    # loose HIGH_VALUE_CRITICALITY set here made most dmz hosts count as
+    # both the internet-facing entry point AND the target, making a
+    # "non-trivial path" trivially true within the dmz segment itself. Only
+    # fall back to the looser set if nothing outside dmz qualifies, so this
+    # never goes needlessly untrainable.
+    non_dmz_high_value = [
+        h.id for h in scenario.hosts
+        if h.segment != "dmz" and (h.criticality == "critical" or h.role in HIGH_VALUE_ROLES)
+    ]
+    high_value = non_dmz_high_value or [
         h.id for h in scenario.hosts
         if h.criticality in HIGH_VALUE_CRITICALITY or h.role in HIGH_VALUE_ROLES
     ]
