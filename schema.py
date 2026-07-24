@@ -46,6 +46,7 @@ class Host:
     is_domain_joined: bool = False
     has_edr: bool = False
     weaknesses: list[Weakness] = field(default_factory=list)
+    ip_address: str = ""  # assigned per-segment once topology is assembled; see generator.assign_ip_addresses
 
 
 @dataclass

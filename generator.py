@@ -227,6 +227,20 @@ def attach_weaknesses(hosts: list[Host], cve_catalog: dict[str, dict]) -> None:
 
 SEGMENT_CHAIN = ["dmz", "internal", "data", "management", "guest"]
 
+# Third octet per segment, so a glance at an IP places it on the tier chain -
+# useful in the host inventory and essential for firewall/web-access log
+# lines to read as a coherent single network rather than random addresses.
+SEGMENT_SUBNET_OCTET = {"dmz": 10, "internal": 20, "data": 30, "management": 40, "guest": 50}
+
+
+def assign_ip_addresses(hosts: list[Host]) -> None:
+    per_segment_counter: dict[str, int] = {}
+    for host in hosts:
+        octet = SEGMENT_SUBNET_OCTET.get(host.segment, 20)
+        n = per_segment_counter.get(host.segment, 0) + 1
+        per_segment_counter[host.segment] = n
+        host.ip_address = f"10.0.{octet}.{n}"
+
 
 def _segment_hub(hosts: list[Host]) -> Host:
     order = {"critical": 3, "high": 2, "medium": 1, "low": 0}
@@ -316,6 +330,7 @@ def generate_scenario(
         edges=edges,
     )
     validate_and_repair(scenario, cve_catalog)
+    assign_ip_addresses(scenario.hosts)  # after repair, so segment reassignments are reflected
     return scenario
 
 

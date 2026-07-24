@@ -4,6 +4,7 @@ import pytest
 from generator import (
     TRAINING_COLUMNS,
     assemble_topology,
+    assign_ip_addresses,
     attach_weaknesses,
     rows_to_hosts,
     sample_org_hosts,
@@ -162,6 +163,22 @@ def test_assemble_topology_is_connected_with_no_direct_dmz_data_edge():
     assert nx.shortest_path_length(graph, "dmz-1", "dc-1") >= 2
 
 
+def test_assign_ip_addresses_groups_by_segment_octet_and_is_unique():
+    hosts = [
+        Host(id="d1", hostname="d1", role="web_server", segment="dmz", os_family="linux",
+             os_version="Ubuntu 22.04", services=["svc_http"]),
+        Host(id="d2", hostname="d2", role="web_server", segment="dmz", os_family="linux",
+             os_version="Ubuntu 22.04", services=["svc_http"]),
+        Host(id="i1", hostname="i1", role="workstation", segment="internal", os_family="windows",
+             os_version="Windows 10", services=["svc_rdp"]),
+    ]
+    assign_ip_addresses(hosts)
+    assert hosts[0].ip_address == "10.0.10.1"
+    assert hosts[1].ip_address == "10.0.10.2"
+    assert hosts[2].ip_address == "10.0.20.1"
+    assert len({h.ip_address for h in hosts}) == len(hosts)
+
+
 def test_generate_scenario_end_to_end_with_stub_model():
     model = FakeCTGAN(base_rows=[ROW_TEMPLATE, DMZ_ROW, DC_ROW])
     catalog = {
@@ -178,6 +195,7 @@ def test_generate_scenario_end_to_end_with_stub_model():
     assert scenario.difficulty in {"easy", "medium", "hard"}
     assert scenario.validation_report is not None
     assert scenario.validation_report["untrainable"] is False
+    assert all(h.ip_address for h in scenario.hosts)
 
 
 @pytest.mark.slow
