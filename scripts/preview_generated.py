@@ -6,9 +6,11 @@ validation_report). Run:
 """
 
 import sys
+from dataclasses import asdict
 
 from attack import build_attack_chain, generate_logs, load_attack_techniques
 from generator import load_model, generate_scenario
+from narrative import generate_narrative
 from validator import load_cve_catalog
 
 
@@ -22,6 +24,7 @@ def main() -> None:
     if not scenario.validation_report["untrainable"]:
         scenario.attack_chain = build_attack_chain(scenario, techniques, seed=seed)
         scenario.logs = generate_logs(scenario, scenario.attack_chain, techniques, seed=seed)
+        scenario.narrative, scenario.remediation = generate_narrative(asdict(scenario))
 
     print(scenario.to_json())
 

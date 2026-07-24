@@ -14,12 +14,14 @@ from __future__ import annotations
 import json
 import threading
 import uuid
+from dataclasses import asdict
 from pathlib import Path
 
 from flask import Flask, Response, abort, render_template, request
 
 from attack import build_attack_chain, generate_logs, load_attack_techniques
 from generator import DEFAULT_MODEL_PATH, generate_scenario, load_model
+from narrative import generate_narrative
 from validator import load_cve_catalog
 
 SCENARIOS_DIR = Path("scenarios")
@@ -141,6 +143,8 @@ def _run_generation_job(job_id: str, seed: int) -> None:
             scenario.attack_chain = build_attack_chain(scenario, techniques, seed=seed)
             on_phase("Generating logs")
             scenario.logs = generate_logs(scenario, scenario.attack_chain, techniques, seed=seed)
+            on_phase("Writing incident report")
+            scenario.narrative, scenario.remediation = generate_narrative(asdict(scenario))
 
         on_phase("Saving scenario")
         save_scenario(scenario)
