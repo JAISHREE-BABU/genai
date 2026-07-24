@@ -5,5 +5,5 @@ __pycache__/
 *.egg-info/
 models/*.pkl
 scenarios/*.json
-evaluation/*.png
+evaluation/human_ratings.csv
 .env

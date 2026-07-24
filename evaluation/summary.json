@@ -1,0 +1,9 @@
+{
+  "n_orgs": 100,
+  "clean_rate": 0.08,
+  "untrainable_rate": 0.0,
+  "avg_repairs_per_scenario": 4.33,
+  "mean_similarity": 0.9302655691578205,
+  "near_identical_fraction": 0.06424242424242424,
+  "mode_collapse_suspected": false
+}
