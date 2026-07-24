@@ -47,6 +47,7 @@ from __future__ import annotations
 import random
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Callable
 
 import networkx as nx
 import pandas as pd
@@ -304,7 +305,17 @@ def generate_scenario(
     cve_catalog: dict[str, dict],
     seed: int,
     org_index: int = 0,
+    on_phase: Callable[[str], None] | None = None,
 ) -> Scenario:
+    """on_phase, if given, is called with a short human-readable phase name
+    before each stage - app.py's background job hooks this to drive the
+    "Sampling hosts" / "Validating topology" progress messages a trainee
+    sees while a scenario is generating.
+    """
+    def phase(message: str) -> None:
+        if on_phase:
+            on_phase(message)
+
     rng = random.Random(seed)
     sector = rng.choice(SECTORS)
     security_maturity = rng.choices(MATURITY_LEVELS, weights=[0.4, 0.4, 0.2], k=1)[0]
@@ -315,9 +326,12 @@ def generate_scenario(
     org_name = f"gen-{seed:06d}-{org_index:03d}"
     org = Organisation(name=org_name, sector=sector, size_profile=size_profile, security_maturity=security_maturity)
 
+    phase("Sampling hosts")
     df = sample_org_hosts(model, host_count, security_maturity, seed)
     hosts = rows_to_hosts(df, org_name)
     attach_weaknesses(hosts, cve_catalog)
+
+    phase("Assembling network topology")
     edges = assemble_topology(hosts)
 
     scenario = Scenario(
@@ -329,6 +343,8 @@ def generate_scenario(
         hosts=hosts,
         edges=edges,
     )
+
+    phase("Validating topology")
     validate_and_repair(scenario, cve_catalog)
     assign_ip_addresses(scenario.hosts)  # after repair, so segment reassignments are reflected
     return scenario

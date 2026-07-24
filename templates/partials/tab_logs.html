@@ -1,0 +1,25 @@
+{% if scenario.logs %}
+<div class="log-toolbar">
+  <input type="text" id="log-filter" placeholder="Filter logs (hostname, IP, event ID...)">
+</div>
+<div class="log-viewer" id="log-viewer">
+  {% for line in scenario.logs %}
+  <div class="log-line">{{ line }}</div>
+  {% endfor %}
+</div>
+<script>
+(function () {
+  var input = document.getElementById("log-filter");
+  var viewer = document.getElementById("log-viewer");
+  if (!input || !viewer) return;
+  input.addEventListener("input", function () {
+    var q = input.value.toLowerCase();
+    viewer.querySelectorAll(".log-line").forEach(function (line) {
+      line.classList.toggle("is-hidden", q.length > 0 && !line.textContent.toLowerCase().includes(q));
+    });
+  });
+})();
+</script>
+{% else %}
+<div class="empty-state">No logs for this scenario.</div>
+{% endif %}

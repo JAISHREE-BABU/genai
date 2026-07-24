@@ -1,0 +1,5 @@
+<div class="job-status is-ready">
+  <span>&#10003;</span>
+  <div class="job-phase">Scenario ready — {{ scenario.org_name }} ({{ scenario.host_count }} hosts, {{ scenario.difficulty }})</div>
+  <a class="btn btn-primary" href="{{ url_for('scenario_view', scenario_id=scenario.id) }}">Open scenario</a>
+</div>

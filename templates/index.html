@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Scenarios - CyberForge{% endblock %}
+{% block content %}
+
+<form class="panel generate-panel" hx-post="{{ url_for('generate') }}" hx-target="#job-target" hx-swap="innerHTML">
+  <button type="submit" class="btn btn-primary">Generate scenario</button>
+  <input type="text" name="seed" placeholder="seed (optional)" inputmode="numeric" pattern="[0-9]*">
+  <span class="hint">Leave the seed blank for a random network, or set one to reproduce a specific scenario exactly.</span>
+</form>
+
+<div id="job-target"></div>
+
+<p class="section-label">Scenario library</p>
+
+{% if scenarios %}
+<div class="library-grid">
+  {% for s in scenarios %}
+  <a class="panel scenario-card" href="{{ url_for('scenario_view', scenario_id=s.id) }}">
+    <div class="scenario-card-org">{{ s.org_name }}</div>
+    <div class="scenario-card-meta">{{ s.sector }} &middot; {{ s.difficulty }} &middot; {{ s.host_count }} hosts</div>
+    <div class="severity-tally">
+      {% for sev, count in s.severity_tally.items() %}
+        {% if count > 0 %}
+        <span class="severity-count">
+          <span class="severity-dot bg-sev-{{ sev }}"></span>
+          <span class="n">{{ count }}</span> {{ sev }}
+        </span>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </a>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">No scenarios yet — generate one to begin.</div>
+{% endif %}
+
+{% endblock %}

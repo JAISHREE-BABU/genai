@@ -1,0 +1,42 @@
+# {{ scenario.organisation.name }} — CyberForge briefing pack
+
+- **Sector:** {{ scenario.organisation.sector }}
+- **Size profile:** {{ scenario.organisation.size_profile }}
+- **Difficulty:** {{ scenario.difficulty }}
+- **Hosts:** {{ scenario.hosts|length }}
+- **Generated:** {{ scenario.created_at }}
+- **Seed:** {{ scenario.seed }} (reproduce with this exact seed)
+
+## Severity tally
+
+{% for sev, count in summary.severity_tally.items() -%}
+{% if count > 0 -%}
+- {{ sev }}: {{ count }}
+{% endif -%}
+{% endfor %}
+
+## Host inventory
+
+| Hostname | IP | Role | Segment | OS | Criticality | Patch age | EDR | Weaknesses |
+|---|---|---|---|---|---|---|---|---|
+{% for host in scenario.hosts -%}
+| {{ host.hostname }} | {{ host.ip_address }} | {{ host.role }} | {{ host.segment }} | {{ host.os_version }} | {{ host.criticality }} | {{ host.patch_age_days }}d | {{ "yes" if host.has_edr else "no" }} | {{ host.weaknesses | map(attribute="cve_id") | join(", ") }} |
+{% endfor %}
+
+## Incident report
+
+{{ scenario.narrative or "Not generated for this scenario." }}
+
+## Attack chain (instructor key)
+
+{% for step in scenario.attack_chain -%}
+{{ step.order }}. **[{{ step.tactic }}] {{ step.technique_id }} — {{ step.technique_name }}**
+   {{ step.source_host }} → {{ step.target_host }}
+   Rationale: {{ step.rationale }}
+   Missed control: {{ step.missed_control }}
+
+{% endfor %}
+
+## Remediation plan
+
+{{ scenario.remediation or "Not generated for this scenario." }}

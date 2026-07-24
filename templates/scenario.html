@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}{{ scenario.organisation.name }} - CyberForge{% endblock %}
+{% block content %}
+
+<div class="panel scenario-header">
+  <div>
+    <h1>{{ scenario.organisation.name }}</h1>
+    <div class="meta-line">
+      {{ scenario.organisation.sector }} &middot;
+      <span class="mono">{{ scenario.organisation.size_profile }}</span> &middot;
+      difficulty <span class="mono">{{ scenario.difficulty }}</span> &middot;
+      <span class="mono">{{ scenario.hosts|length }}</span> hosts
+    </div>
+  </div>
+  <div class="severity-tally">
+    {% for sev, count in summary.severity_tally.items() %}
+      {% if count > 0 %}
+      <span class="severity-count">
+        <span class="severity-dot bg-sev-{{ sev }}"></span>
+        <span class="n">{{ count }}</span> {{ sev }}
+      </span>
+      {% endif %}
+    {% endfor %}
+  </div>
+  <div>
+    <a class="btn" href="{{ url_for('scenario_export', scenario_id=scenario.id, format='json') }}">Export JSON</a>
+    <a class="btn" href="{{ url_for('scenario_export', scenario_id=scenario.id, format='markdown') }}">Export briefing (Markdown)</a>
+  </div>
+</div>
+
+{% if summary.untrainable %}
+<div class="empty-state">
+  This network has no viable attack path from an internet-facing host to a high-value asset — it failed the
+  trainability check. Generate another scenario.
+</div>
+{% else %}
+<div class="instrument">
+  <div class="panel instrument-graph">
+    <div id="topology-network"></div>
+  </div>
+  <div class="panel instrument-timeline">
+    <p class="section-label">Attack timeline</p>
+    <div class="timeline-list" id="timeline-list"></div>
+    <div class="timeline-detail" id="timeline-detail"></div>
+  </div>
+</div>
+{% endif %}
+
+<div class="panel">
+  <div class="tabs-bar" id="tabs-bar">
+    <button class="tab-btn is-active" data-tab="hosts">Host inventory</button>
+    <button class="tab-btn" data-tab="incident">Incident report</button>
+    <button class="tab-btn" data-tab="logs">Logs to analyze</button>
+    <button class="tab-btn" data-tab="remediation">Remediation</button>
+    <button class="tab-btn" data-tab="instructor">Instructor key</button>
+  </div>
+  <div class="tab-panel"
+       id="tab-panel"
+       hx-get="{{ url_for('scenario_tab', scenario_id=scenario.id, tab_name='hosts') }}"
+       hx-trigger="load"
+       hx-swap="innerHTML">
+  </div>
+</div>
+
+<script id="scenario-data" type="application/json">{{ scenario_json | safe }}</script>
+<script src="https://unpkg.com/vis-network@9.1.9/standalone/umd/vis-network.min.js"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    document.querySelectorAll("#tabs-bar .tab-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        document.querySelectorAll("#tabs-bar .tab-btn").forEach(b => b.classList.remove("is-active"));
+        btn.classList.add("is-active");
+        var url = "{{ url_for('scenario_tab', scenario_id=scenario.id, tab_name='__TAB__') }}".replace("__TAB__", btn.dataset.tab);
+        htmx.ajax("GET", url, {target: "#tab-panel", swap: "innerHTML"});
+      });
+    });
+  });
+</script>
+<script src="{{ url_for('static', filename='js/graph.js') }}"></script>
+
+{% endblock %}

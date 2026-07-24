@@ -1,0 +1,49 @@
+<div class="instructor-toggle">
+  <button class="btn" id="instructor-reveal">Reveal instructor key</button>
+</div>
+
+<div class="instructor-content" id="instructor-content" style="display:none">
+  {% if scenario.attack_chain %}
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Tactic</th>
+        <th>Technique</th>
+        <th>Source</th>
+        <th>Target</th>
+        <th>Rationale</th>
+        <th>Missed control</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for step in scenario.attack_chain %}
+      <tr>
+        <td class="mono">{{ step.order }}</td>
+        <td>{{ step.tactic }}</td>
+        <td class="mono">{{ step.technique_id }} &mdash; {{ step.technique_name }}</td>
+        <td class="mono">{{ step.source_host }}</td>
+        <td class="mono">{{ step.target_host }}</td>
+        <td>{{ step.rationale }}</td>
+        <td>{{ step.missed_control }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty-state">No attack chain for this scenario.</div>
+  {% endif %}
+</div>
+
+<script>
+(function () {
+  var btn = document.getElementById("instructor-reveal");
+  var content = document.getElementById("instructor-content");
+  if (!btn || !content) return;
+  btn.addEventListener("click", function () {
+    var showing = content.style.display !== "none";
+    content.style.display = showing ? "none" : "block";
+    btn.textContent = showing ? "Reveal instructor key" : "Hide instructor key";
+  });
+})();
+</script>

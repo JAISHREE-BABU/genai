@@ -1,0 +1,17 @@
+{% if job.status == "error" %}
+<div class="job-status is-error">
+  <span>&#9888;</span>
+  <div>
+    <div class="job-phase">Generation failed</div>
+    <div>{{ job.error }}</div>
+  </div>
+</div>
+{% else %}
+<div class="job-status"
+     hx-get="{{ url_for('status', job_id=job_id) }}"
+     hx-trigger="load delay:700ms"
+     hx-swap="outerHTML">
+  <span class="job-spinner" aria-hidden="true"></span>
+  <div class="job-phase">{{ job.phase }}&hellip;</div>
+</div>
+{% endif %}

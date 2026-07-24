@@ -1,0 +1,61 @@
+<table class="data-table" id="hosts-table">
+  <thead>
+    <tr>
+      <th data-sort="hostname">Hostname</th>
+      <th data-sort="ip">IP</th>
+      <th data-sort="role">Role</th>
+      <th data-sort="segment">Segment</th>
+      <th data-sort="os">OS</th>
+      <th data-sort="criticality">Criticality</th>
+      <th data-sort="patch">Patch age</th>
+      <th data-sort="edr">EDR</th>
+      <th>Weaknesses</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for host in scenario.hosts %}
+    <tr>
+      <td class="hostname">{{ host.hostname }}</td>
+      <td class="ip">{{ host.ip_address }}</td>
+      <td>{{ host.role.replace("_", " ") }}</td>
+      <td>{{ host.segment }}</td>
+      <td class="mono">{{ host.os_version }}</td>
+      <td><span class="chip sev-{{ host.criticality }}">{{ host.criticality }}</span></td>
+      <td class="mono">{{ host.patch_age_days }}d</td>
+      <td>{{ "yes" if host.has_edr else "no" }}</td>
+      <td>
+        <div class="weakness-chips">
+          {% for w in host.weaknesses %}
+          <span class="chip sev-{{ w.severity }}" title="{{ w.description }}">{{ w.cve_id }}</span>
+          {% endfor %}
+        </div>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<script>
+(function () {
+  var table = document.getElementById("hosts-table");
+  if (!table || table.dataset.sortWired) return;
+  table.dataset.sortWired = "1";
+  table.querySelectorAll("th[data-sort]").forEach(function (th, colIndex) {
+    th.addEventListener("click", function () {
+      var tbody = table.querySelector("tbody");
+      var rows = Array.from(tbody.querySelectorAll("tr"));
+      var asc = th.dataset.dir !== "asc";
+      table.querySelectorAll("th[data-sort]").forEach(h => delete h.dataset.dir);
+      th.dataset.dir = asc ? "asc" : "desc";
+      rows.sort(function (a, b) {
+        var av = a.children[colIndex].innerText.trim();
+        var bv = b.children[colIndex].innerText.trim();
+        var an = parseFloat(av), bn = parseFloat(bv);
+        var cmp = (!isNaN(an) && !isNaN(bn)) ? an - bn : av.localeCompare(bv);
+        return asc ? cmp : -cmp;
+      });
+      rows.forEach(r => tbody.appendChild(r));
+    });
+  });
+})();
+</script>

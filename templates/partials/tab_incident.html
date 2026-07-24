@@ -1,0 +1,7 @@
+{% if scenario.narrative %}
+<div class="prose-panel">{{ scenario.narrative }}</div>
+{% else %}
+<div class="empty-state">
+  No incident report yet — narrative generation isn't wired up for this scenario.
+</div>
+{% endif %}
